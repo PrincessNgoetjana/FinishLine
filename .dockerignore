@@ -1,0 +1,26 @@
+# Keeps the Docker build context small: only FinishLine.Web's source is needed to build the image.
+
+# Build output and IDE files
+**/bin/
+**/obj/
+**/.vs/
+.vs/
+**/*.user
+**/*.suo
+**/.vscode/
+**/.idea/
+
+# Source control and CI
+.git/
+.gitignore
+.github/
+
+# Projects that are not part of the MVC image (the API runs separately; tests run in CI)
+FinishLine.API/
+FinishLine.API.Tests/
+
+# Docker files themselves and docs
+**/Dockerfile*
+docker-compose*.yml
+**/*.md
+**/TestResults/

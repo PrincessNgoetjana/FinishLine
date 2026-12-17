@@ -1,0 +1,15 @@
+@model OrganiserDashboardViewModel
+@{
+    ViewData["Title"] = "My events";
+}
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("My events", "Edit your events and manage their categories, enrolments and results.") { ActionText = "Create event", ActionUrl = Url.Action("CreateEvent") }' />
+
+@if (Model.TotalEvents == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No events yet", "Create your first event, add its categories and participants can start enrolling.") { ActionText = "Create event", ActionUrl = Url.Action("CreateEvent") }' />
+}
+else
+{
+    <partial name="_OrganiserEventsTable" model="Model.OrderedEvents" />
+}

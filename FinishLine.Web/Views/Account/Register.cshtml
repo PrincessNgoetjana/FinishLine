@@ -1,0 +1,97 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card auth-card">
+            <div class="card-body">
+                <h1 class="h2 mb-1">Create an account</h1>
+                <p class="text-muted mb-4">Organise races or sign up to run, walk or cycle in them.</p>
+
+                <form asp-action="Register" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Role" class="form-label"></label>
+                        <select asp-for="Role" class="form-select">
+                            <option value="">-- Choose one --</option>
+                            <option value="@UserRole.Participant">Take part in events (Participant)</option>
+                            <option value="@UserRole.Organiser">Organise events (Organiser)</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Shown only for Organisers - see the script below *@
+                    <div class="mb-3" data-role-field="@UserRole.Organiser">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" autocomplete="tel" placeholder="e.g. 0712345678" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    @* Shown only for Participants *@
+                    <div class="mb-3" data-role-field="@UserRole.Participant">
+                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Create account</button>
+                </form>
+
+                <p class="text-center text-muted mt-4 mb-0">
+                    Already have an account? <a asp-action="Login">Log in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Show Phone for Organisers and Date of birth for Participants. Hidden inputs are disabled
+        // so they are not posted or validated.
+        (function () {
+            const roleSelect = document.getElementById('Role');
+            const fields = document.querySelectorAll('[data-role-field]');
+
+            function toggleRoleFields() {
+                fields.forEach(function (field) {
+                    const show = field.dataset.roleField === roleSelect.value;
+                    field.classList.toggle('d-none', !show);
+                    field.querySelectorAll('input').forEach(function (input) { input.disabled = !show; });
+                });
+            }
+
+            roleSelect.addEventListener('change', toggleRoleFields);
+            toggleRoleFields();
+        })();
+    </script>
+}

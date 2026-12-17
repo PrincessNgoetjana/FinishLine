@@ -1,0 +1,17 @@
+@model EventResponse
+@* Banner image from Blob Storage, or a coloured placeholder showing the event type.
+   Pass ViewData["BannerCss"] = "event-banner-lg" for the large banner on the details page. *@
+@{
+    var extra = ViewData["BannerCss"] as string;
+    var bannerSrc = Images.Resolve(Model.BannerImageUrl);
+}
+@if (bannerSrc != null)
+{
+    <img src="@bannerSrc" alt="Banner for @Model.Name" class="event-banner @extra" loading="lazy" />
+}
+else
+{
+    <div class="event-banner event-banner-placeholder event-banner-@Model.EventType.ToString().ToLowerInvariant() @extra" role="img" aria-label="No banner image">
+        <span>@Model.EventType</span>
+    </div>
+}

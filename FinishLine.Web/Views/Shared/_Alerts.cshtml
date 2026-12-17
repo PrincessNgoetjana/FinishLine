@@ -1,0 +1,20 @@
+@* Success / info / error messages set with TempData before a redirect (see FinishLineControllerBase) *@
+@{
+    var alerts = new[]
+    {
+        (Key: TempDataKeys.Success, Css: "success"),
+        (Key: TempDataKeys.Info, Css: "info"),
+        (Key: TempDataKeys.Warning, Css: "warning"),
+        (Key: TempDataKeys.Error, Css: "danger")
+    };
+}
+@foreach (var alert in alerts)
+{
+    if (TempData[alert.Key] is string message && !string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert alert-@alert.Css alert-dismissible fade show" role="alert">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+}

@@ -1,0 +1,96 @@
+@model MyResultsViewModel
+@{
+    ViewData["Title"] = "My results";
+    var best = Model.BestPosition;
+    var fastest = Model.FastestTime;
+}
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("My results", "Your race history across completed events.") { SecondaryText = "My enrolments", SecondaryUrl = Url.Action("Enrolments") }' />
+
+@if (Model.Results.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No results yet", "Your times and positions appear here once the organiser captures them after a race.") { ActionText = "Find a race", ActionUrl = Url.Action("Index", "Home"), SecondaryText = "My enrolments", SecondaryUrl = Url.Action("Enrolments") }' />
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <p class="stat-label">Races completed</p>
+                    <p class="stat-value">@Model.RacesCompleted</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card stat-card-accent h-100">
+                <div class="card-body">
+                    <p class="stat-label">Best position</p>
+                    @if (best?.Position is int bestPosition)
+                    {
+                        <p class="stat-value">@DisplayFormat.Ordinal(bestPosition)</p>
+                        <p class="stat-note">@best.EventName</p>
+                    }
+                    else
+                    {
+                        <p class="stat-value">-</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card stat-card-navy h-100">
+                <div class="card-body">
+                    <p class="stat-label">Fastest time</p>
+                    <p class="stat-value tabular-nums">@DisplayFormat.RaceTime(fastest?.FinishTime)</p>
+                    @if (fastest != null)
+                    {
+                        <p class="stat-note">@fastest.EventName (@fastest.CategoryName)</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_StatusLegend" model="StatusLegendKind.Result" />
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Event</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Finish time</th>
+                        <th scope="col">Position</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var result in Model.Results)
+                    {
+                        <tr>
+                            <td><a asp-controller="Events" asp-action="Details" asp-route-id="@result.EventId">@result.EventName</a></td>
+                            <td class="text-nowrap">@DisplayFormat.Date(result.EventDate)</td>
+                            <td>@result.CategoryName</td>
+                            <td class="font-monospace tabular-nums">@DisplayFormat.RaceTime(result.FinishTime)</td>
+                            <td>
+                                @if (result.Status == ResultStatus.Finished && result.Position is int position)
+                                {
+                                    <strong>@DisplayFormat.Ordinal(position)</strong>
+                                    <span class="text-muted">out of @result.TotalFinishers @(result.TotalFinishers == 1 ? "finisher" : "finishers")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td><partial name="_ResultStatusBadge" model="result.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

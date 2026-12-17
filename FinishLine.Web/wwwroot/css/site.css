@@ -1,0 +1,821 @@
+/* =====================================================================
+   FinishLine theme
+   One stylesheet for every page. Colours, fonts, spacing and component
+   styles come from the variables below, which also override Bootstrap 5.3.
+   ===================================================================== */
+
+/* ---------- 1. Theme variables ---------- */
+:root {
+  /* Brand palette: electric blue, deep navy, bright yellow */
+  --rd-blue: #1e5bff;
+  --rd-blue-dark: #1446d6;
+  --rd-blue-rgb: 30, 91, 255;
+  --rd-navy: #0b1f4d;
+  --rd-navy-light: #163172;
+  --rd-navy-rgb: 11, 31, 77;
+  --rd-yellow: #ffd400;
+  --rd-yellow-rgb: 255, 212, 0;
+  --rd-yellow-dark: #e6bf00;
+  --rd-teal: #0f766e;
+  --rd-sky: #1e9bd7;
+  --rd-surface: #f4f6fa;
+  --rd-border: #e2e7ef;
+  --rd-text: #1d2433;
+  --rd-muted: #5f6b7d;
+
+  /* Status colours (enrolments and results) */
+  --rd-status-registered: #16a34a;
+  --rd-status-cancelled: #dc2626;
+  --rd-status-finished: #16a34a;
+  --rd-status-dnf: #f59e0b;
+  --rd-status-dsq: #dc2626;
+
+  /* Typography */
+  --rd-font-heading: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --rd-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Shape and depth */
+  --rd-radius: 0.75rem;
+  --rd-radius-sm: 0.5rem;
+  --rd-shadow: 0 1px 2px rgba(var(--rd-navy-rgb), 0.06), 0 4px 14px rgba(var(--rd-navy-rgb), 0.07);
+  --rd-shadow-hover: 0 4px 10px rgba(var(--rd-navy-rgb), 0.1), 0 14px 30px rgba(var(--rd-navy-rgb), 0.12);
+  --rd-space-section: 2.5rem;
+
+  /* Bootstrap overrides */
+  --bs-primary: var(--rd-blue);
+  --bs-primary-rgb: var(--rd-blue-rgb);
+  --bs-secondary: var(--rd-navy);
+  --bs-secondary-rgb: var(--rd-navy-rgb);
+  --bs-success: var(--rd-status-registered);
+  --bs-success-rgb: 22, 163, 74;
+  --bs-danger: var(--rd-status-cancelled);
+  --bs-danger-rgb: 220, 38, 38;
+  --bs-warning: var(--rd-status-dnf);
+  --bs-warning-rgb: 245, 158, 11;
+  --bs-info: var(--rd-sky);
+  --bs-info-rgb: 30, 155, 215;
+  --bs-dark: var(--rd-navy);
+  --bs-dark-rgb: var(--rd-navy-rgb);
+  --bs-body-font-family: var(--rd-font-body);
+  --bs-body-color: var(--rd-text);
+  --bs-body-bg: #fff;
+  --bs-secondary-color: var(--rd-muted);
+  --bs-border-color: var(--rd-border);
+  --bs-border-radius: var(--rd-radius-sm);
+  --bs-border-radius-lg: var(--rd-radius);
+  --bs-link-color: var(--rd-blue-dark);
+  --bs-link-color-rgb: 20, 70, 214;
+  --bs-link-hover-color: var(--rd-navy);
+  --bs-link-hover-color-rgb: var(--rd-navy-rgb);
+  --bs-focus-ring-color: rgba(var(--rd-blue-rgb), 0.3);
+}
+
+/* ---------- Base and typography ---------- */
+html {
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* Page background is the light surface colour; cards, tables and inputs stay white (--bs-body-bg) */
+  background-color: var(--rd-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+  font-family: var(--rd-font-heading);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--rd-navy);
+}
+
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.text-muted {
+  color: var(--rd-muted) !important;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--rd-radius-sm);
+  --bs-btn-focus-box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+  letter-spacing: 0.01em;
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--rd-blue);
+  --bs-btn-border-color: var(--rd-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rd-blue-dark);
+  --bs-btn-hover-border-color: var(--rd-blue-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rd-blue-dark);
+  --bs-btn-active-border-color: var(--rd-blue-dark);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--rd-blue);
+  --bs-btn-disabled-border-color: var(--rd-blue);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--rd-blue-dark);
+  --bs-btn-border-color: var(--rd-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rd-blue);
+  --bs-btn-hover-border-color: var(--rd-blue);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rd-blue-dark);
+  --bs-btn-active-border-color: var(--rd-blue-dark);
+}
+
+.btn-secondary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--rd-navy);
+  --bs-btn-border-color: var(--rd-navy);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rd-navy-light);
+  --bs-btn-hover-border-color: var(--rd-navy-light);
+  --bs-btn-active-bg: var(--rd-navy-light);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--rd-navy);
+  --bs-btn-border-color: #cfd6e2;
+  --bs-btn-hover-color: var(--rd-navy);
+  --bs-btn-hover-bg: #e9edf4;
+  --bs-btn-hover-border-color: #cfd6e2;
+  --bs-btn-active-color: var(--rd-navy);
+  --bs-btn-active-bg: #dfe5ee;
+  --bs-btn-active-border-color: #cfd6e2;
+}
+
+/* Yellow call-to-action on dark backgrounds (hero, navbar) */
+.btn-accent {
+  --bs-btn-color: var(--rd-navy);
+  --bs-btn-bg: var(--rd-yellow);
+  --bs-btn-border-color: var(--rd-yellow);
+  --bs-btn-hover-color: var(--rd-navy);
+  --bs-btn-hover-bg: var(--rd-yellow-dark);
+  --bs-btn-hover-border-color: var(--rd-yellow-dark);
+  --bs-btn-active-color: var(--rd-navy);
+  --bs-btn-active-bg: var(--rd-yellow-dark);
+  --bs-btn-active-border-color: var(--rd-yellow-dark);
+}
+
+/* ---------- Cards ---------- */
+.card {
+  --bs-card-border-color: var(--rd-border);
+  --bs-card-border-radius: var(--rd-radius);
+  --bs-card-inner-border-radius: calc(var(--rd-radius) - 1px);
+  --bs-card-cap-bg: #fff;
+  box-shadow: var(--rd-shadow);
+}
+
+/* Bootstrap's .shadow-sm would otherwise replace the theme shadow */
+.card.shadow-sm {
+  box-shadow: var(--rd-shadow) !important;
+}
+
+.card-title {
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- Tables ---------- */
+.table {
+  --bs-table-hover-bg: rgba(var(--rd-blue-rgb), 0.05);
+  margin-bottom: 0;
+}
+
+.table > thead th {
+  background-color: var(--rd-navy);
+  color: #fff;
+  font-family: var(--rd-font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 0;
+}
+
+.table > tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Tables inside cards get the card's rounded corners */
+.card > .table-responsive {
+  border-radius: var(--bs-card-inner-border-radius);
+}
+
+/* ---------- Forms ---------- */
+.form-label {
+  font-weight: 600;
+  color: var(--rd-navy);
+}
+
+.form-control,
+.form-select {
+  border-color: #cfd6e2;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--rd-blue);
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+/* Client-side (jQuery validation) and server-side field errors */
+.input-validation-error,
+.form-control.input-validation-error,
+.form-select.input-validation-error {
+  border-color: var(--rd-status-cancelled);
+}
+
+.input-validation-error:focus {
+  box-shadow: 0 0 0 0.25rem rgba(220, 38, 38, 0.2);
+}
+
+.field-validation-error {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.validation-summary-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+  padding-left: 1.1rem;
+}
+
+/* ---------- Alerts ---------- */
+.alert {
+  border: 0;
+  border-left: 4px solid currentColor;
+  border-radius: var(--rd-radius-sm);
+  box-shadow: var(--rd-shadow);
+}
+
+.alert-success { --bs-alert-color: #14532d; --bs-alert-bg: #e7f7ed; }
+.alert-danger { --bs-alert-color: #7f1d1d; --bs-alert-bg: #fdecec; }
+.alert-warning { --bs-alert-color: #78350f; --bs-alert-bg: #fef4e2; }
+.alert-info { --bs-alert-color: #0c4a6e; --bs-alert-bg: #e6f4fb; }
+
+/* ---------- Badges ---------- */
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 50rem;
+  padding: 0.4em 0.75em;
+}
+
+/* ---------- Avatars ---------- */
+.avatar-sm,
+.avatar-lg {
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+}
+
+.avatar-lg {
+  width: 120px;
+  height: 120px;
+  font-size: 2.5rem;
+}
+
+.avatar-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rd-font-heading);
+  background-color: var(--rd-yellow);
+  color: var(--rd-navy);
+}
+
+/* ---------- Home page hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: var(--rd-radius);
+  background:
+    linear-gradient(115deg, transparent 0 62%, rgba(var(--rd-blue-rgb), 0.85) 62% 68%, transparent 68% 72%, rgba(var(--rd-yellow-rgb), 0.85) 72% 74%, transparent 74%),
+    linear-gradient(135deg, var(--rd-navy) 0%, var(--rd-navy-light) 100%);
+  box-shadow: var(--rd-shadow);
+}
+
+.hero h1 {
+  color: #fff;
+}
+
+.hero .lead {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 36rem;
+}
+
+.hero-highlight {
+  color: var(--rd-yellow);
+}
+
+/* ---------- Event banners and cards ---------- */
+.event-banner {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-top-left-radius: var(--bs-card-inner-border-radius);
+  border-top-right-radius: var(--bs-card-inner-border-radius);
+}
+
+.event-banner.event-banner-lg {
+  height: 320px;
+  border-radius: var(--rd-radius);
+}
+
+@media (max-width: 575.98px) {
+  .event-banner.event-banner-lg {
+    height: 200px;
+  }
+}
+
+.event-banner-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--rd-font-heading);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.event-banner-run { background: linear-gradient(135deg, var(--rd-blue), var(--rd-navy-light)); }
+.event-banner-walk { background: linear-gradient(135deg, var(--rd-teal), var(--rd-navy-light)); }
+.event-banner-cycle { background: linear-gradient(135deg, var(--rd-yellow), var(--rd-yellow-dark)); color: var(--rd-navy); }
+
+.event-card {
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.event-card:hover,
+.event-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--rd-shadow-hover) !important;
+}
+
+.event-card .card-title a:hover {
+  color: var(--rd-blue-dark) !important;
+}
+
+/* Event type badges: Run (blue), Walk (teal), Cycle (yellow with navy text) */
+.badge-type-run { background-color: var(--rd-blue); color: #fff; }
+.badge-type-walk { background-color: var(--rd-teal); color: #fff; }
+.badge-type-cycle { background-color: var(--rd-yellow); color: var(--rd-navy); }
+
+/* Keep the line breaks the organiser typed in the description */
+.description-text {
+  white-space: pre-line;
+}
+
+/* Enrol card stays visible while scrolling on large screens */
+.enrol-card {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card,
+  .event-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- 2. Navbar and footer ---------- */
+.rd-navbar {
+  background-color: var(--rd-navy);
+  border-bottom: 3px solid var(--rd-blue);
+  --bs-navbar-color: rgba(255, 255, 255, 0.78);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.25);
+}
+
+.rd-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--rd-font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.rd-brand-accent {
+  color: var(--rd-blue);
+}
+
+.rd-brand-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.rd-navbar .nav-link {
+  position: relative;
+  font-family: var(--rd-font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Active page: white text with a yellow bar underneath */
+.rd-navbar .nav-link.active {
+  color: #fff;
+}
+
+.rd-navbar .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: var(--bs-navbar-nav-link-padding-x, 0.5rem);
+  right: var(--bs-navbar-nav-link-padding-x, 0.5rem);
+  bottom: 0.1rem;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--rd-yellow);
+}
+
+@media (max-width: 767.98px) {
+  .rd-navbar .nav-link.active::after {
+    left: 0;
+    right: auto;
+    top: 25%;
+    bottom: 25%;
+    width: 3px;
+    height: auto;
+  }
+
+  .rd-navbar .nav-link {
+    padding-left: 0.75rem;
+  }
+}
+
+.rd-user {
+  color: #fff;
+  font-weight: 500;
+}
+
+.rd-role-badge {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--rd-yellow);
+}
+
+.rd-footer {
+  flex-shrink: 0;
+  margin-top: var(--rd-space-section);
+  padding: 1.5rem 0;
+  background-color: var(--rd-navy);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+}
+
+.rd-footer a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+.rd-footer a:hover {
+  color: var(--rd-yellow);
+}
+
+.rd-footer .rd-brand {
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.rd-footer .rd-brand-logo {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- 3. Page components (same on every page) ---------- */
+
+/* Page header: title + subtitle on the left, action buttons on the right */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--rd-border);
+}
+
+.page-title {
+  margin-bottom: 0.25rem;
+  font-size: calc(1.6rem + 1vw);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+@media (min-width: 1200px) {
+  .page-title {
+    font-size: 2.6rem;
+  }
+}
+
+.page-title::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  margin-top: 0.4rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--rd-blue) 0 70%, var(--rd-yellow) 70%);
+}
+
+.page-subtitle {
+  margin-bottom: 0;
+  color: var(--rd-muted);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Section headings inside a page ("Upcoming", "Categories" ...) */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: var(--rd-space-section);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.section-count {
+  font-family: var(--rd-font-body);
+  font-size: 0.8rem;
+  background-color: var(--rd-navy);
+  color: #fff;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+}
+
+.empty-state .card-body {
+  padding: 3rem 1.5rem;
+}
+
+.empty-state-icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 1rem;
+}
+
+.empty-state-icon circle { fill: rgba(var(--rd-blue-rgb), 0.12); }
+.empty-state-pole { stroke: var(--rd-blue); stroke-width: 4; stroke-linecap: round; }
+.empty-state-flag { fill: var(--rd-blue); }
+
+/* Summary figure cards (My Results, dashboard) */
+.stat-card {
+  border-top: 4px solid var(--rd-blue);
+  text-align: center;
+}
+
+.stat-card.stat-card-accent { border-top-color: var(--rd-yellow-dark); }
+.stat-card.stat-card-navy { border-top-color: var(--rd-navy); }
+
+.stat-label {
+  margin-bottom: 0.25rem;
+  color: var(--rd-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin-bottom: 0;
+  font-family: var(--rd-font-heading);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--rd-navy);
+}
+
+.stat-note {
+  margin-bottom: 0;
+  color: var(--rd-muted);
+  font-size: 0.85rem;
+}
+
+/* Login and register cards */
+.auth-card {
+  border-top: 4px solid var(--rd-blue);
+}
+
+.auth-card .card-body {
+  padding: 2rem;
+}
+
+/* Filter bar on the home page */
+.filter-card .card-body {
+  padding: 1.25rem;
+}
+
+/* Times and positions line up in results tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 4. Status badges and legend ---------- */
+/* Enrolments: Registered = green, Cancelled = red. Results: Finished = green, DNF = amber, DSQ = red. */
+.badge-status {
+  color: #fff;
+}
+
+.badge-status-registered { background-color: var(--rd-status-registered); }
+.badge-status-cancelled { background-color: var(--rd-status-cancelled); }
+.badge-status-finished { background-color: var(--rd-status-finished); }
+.badge-status-dnf { background-color: var(--rd-status-dnf); color: var(--rd-navy); }
+.badge-status-dsq { background-color: var(--rd-status-dsq); }
+
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  background-color: #fff;
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-sm);
+  color: var(--rd-muted);
+  font-size: 0.875rem;
+}
+
+.status-legend-title {
+  font-weight: 700;
+  color: var(--rd-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+}
+
+/* ---------- 5. Error pages (404, 403, 500, service unavailable) ---------- */
+.error-page {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.error-code {
+  margin-bottom: 0;
+  font-family: var(--rd-font-heading);
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  color: var(--rd-blue);
+  text-shadow: 6px 6px 0 rgba(var(--rd-yellow-rgb), 0.6);
+}
+
+.error-title::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- 6. Organiser pages ---------- */
+
+/* Small banner in the events table */
+.event-banner.event-thumb {
+  width: 72px;
+  height: 44px;
+  border-radius: var(--rd-radius-sm);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+}
+
+.event-thumb-cell {
+  width: 88px;
+}
+
+/* Upcoming / Past badges */
+.badge-when-upcoming { background-color: var(--rd-yellow); color: var(--rd-navy); }
+.badge-when-past { background-color: #e2e7ef; color: var(--rd-muted); }
+
+/* Long values (e.g. a date) on summary cards */
+.stat-value.stat-value-sm {
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+/* Tabs for one event: details, categories, enrolments, results */
+.event-tabs {
+  --bs-nav-tabs-border-color: var(--rd-border);
+  --bs-nav-tabs-link-active-color: var(--rd-navy);
+  --bs-nav-tabs-link-active-bg: #fff;
+  --bs-nav-tabs-link-active-border-color: var(--rd-border) var(--rd-border) #fff;
+  --bs-nav-link-color: var(--rd-muted);
+  --bs-nav-link-hover-color: var(--rd-blue-dark);
+  font-family: var(--rd-font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.event-tabs .nav-link {
+  white-space: nowrap;
+}
+
+.event-tabs .nav-link.active {
+  box-shadow: inset 0 3px 0 var(--rd-blue);
+}
+
+/* Delete box at the bottom of the edit form */
+.danger-zone {
+  border-color: rgba(220, 38, 38, 0.35);
+  border-left: 4px solid var(--rd-status-cancelled);
+}
+
+/* Results entry: compact inputs in the table */
+.results-entry .form-control,
+.results-entry .form-select {
+  min-width: 7rem;
+}
+
+/* Category picker on the results page */
+.category-pills {
+  --bs-nav-pills-link-active-bg: var(--rd-navy);
+  --bs-nav-pills-link-active-color: #fff;
+  --bs-nav-link-color: var(--rd-navy);
+  --bs-nav-link-hover-color: var(--rd-blue-dark);
+  gap: 0.5rem;
+}
+
+.category-pills .nav-link {
+  border: 1px solid var(--rd-border);
+  background-color: #fff;
+  font-weight: 600;
+}
+
+.category-pills .nav-link.active {
+  border-color: var(--rd-navy);
+  box-shadow: inset 0 -3px 0 var(--rd-yellow);
+}
+
+/* Leaderboard: podium places get a coloured edge */
+.leaderboard .podium > td:first-child {
+  box-shadow: inset 4px 0 0 var(--rd-blue);
+}
+
+.leaderboard .podium-1 > td:first-child {
+  box-shadow: inset 4px 0 0 var(--rd-yellow-dark);
+}

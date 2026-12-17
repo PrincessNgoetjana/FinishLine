@@ -1,0 +1,109 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("My profile", "Keep your details and profile picture up to date.")' />
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
+                {
+                    <img src="@Images.Resolve(Model.ProfilePictureUrl)" alt="Profile picture of @Model.Name" class="rounded-circle avatar-lg mb-3" />
+                }
+                else
+                {
+                    <span class="avatar-lg avatar-initial rounded-circle fw-bold mb-3">@DisplayFormat.Initials(Model.Name)</span>
+                }
+                <h2 class="h4 mb-1">@Model.Name</h2>
+                <p class="mb-0"><span class="badge text-bg-secondary">@Model.Role</span></p>
+
+                <hr />
+                <form asp-action="Picture" method="post" enctype="multipart/form-data" class="text-start" id="pictureForm">
+                    <label for="file" class="form-label">Change picture</label>
+                    <input type="file" id="file" name="file" class="form-control mb-1" required
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                    <div class="form-text mb-2">JPG, PNG or WebP, up to 5 MB.</div>
+                    <div class="text-danger small mb-2 d-none" id="fileError" role="alert"></div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Upload picture</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h4 card-title">Your details</h2>
+                <form asp-action="Index" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control-plaintext" readonly tabindex="-1" disabled />
+                        <div class="form-text">Your email address can't be changed.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Role" class="form-label"></label>
+                        <input value="@Model.Role" class="form-control-plaintext" readonly tabindex="-1" disabled id="Role" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    @if (Model.Role == UserRole.Organiser)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" autocomplete="tel" placeholder="e.g. 0712345678" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <label asp-for="DateOfBirth" class="form-label"></label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" max="@DisplayFormat.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Check the file type and size before uploading, so the user gets an instant message.
+        // The API checks again - this is only for a quicker response.
+        (function () {
+            const form = document.getElementById('pictureForm');
+            const input = document.getElementById('file');
+            const error = document.getElementById('fileError');
+            const maxBytes = 5 * 1024 * 1024;
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+
+            form.addEventListener('submit', function (event) {
+                const file = input.files[0];
+                let message = '';
+                if (!file) message = 'Please choose an image to upload.';
+                else if (!allowed.includes(file.type)) message = 'Please choose a JPG, PNG or WebP image.';
+                else if (file.size > maxBytes) message = 'That image is larger than 5 MB. Please choose a smaller one.';
+
+                error.textContent = message;
+                error.classList.toggle('d-none', !message);
+                if (message) event.preventDefault();
+            });
+        })();
+    </script>
+}

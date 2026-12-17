@@ -1,0 +1,40 @@
+# Starts the FinishLine.Web MVC app in Docker with one command:
+#   docker compose up --build
+# Then open http://localhost:8080
+#
+# FinishLine.API keeps running on the host (dotnet run --project FinishLine.API --launch-profile https),
+# because it uses SQL Server LocalDB and Azure Blob Storage on this machine. The container reaches
+# it over plain HTTP on port 5003 through host.docker.internal.
+#
+# Azurite (local Azure Blob Storage emulator) for image uploads:
+#   docker compose up -d azurite
+# The API's default connection string "UseDevelopmentStorage=true" connects to it on port 10000.
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: finishline-azurite
+    # --skipApiVersionCheck: an older cached Azurite image would otherwise reject the newer
+    # storage API version that the Azure.Storage.Blobs SDK sends (400 InvalidHeaderValue)
+    command: "azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck"
+    ports:
+      - "10000:10000"
+    restart: unless-stopped
+
+
+  finishline-web:
+    build:
+      context: .
+      dockerfile: FinishLine.Web/Dockerfile
+    image: finishline-web
+    container_name: finishline-web
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ApiSettings__BaseUrl: http://host.docker.internal:5003
+      # The browser runs on the host, so image links (/api/images/...) must use localhost, not host.docker.internal
+      ApiSettings__PublicBaseUrl: http://localhost:5003
+    extra_hosts:
+      # Makes host.docker.internal work on Linux Docker Engine too (Docker Desktop already has it)
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

@@ -1,0 +1,24 @@
+@model PageHeaderViewModel
+@* Same header on every page: title, subtitle and up to two action buttons *@
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Subtitle))
+        {
+            <p class="page-subtitle">@Model.Subtitle</p>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Model.ActionUrl) || !string.IsNullOrEmpty(Model.SecondaryUrl))
+    {
+        <div class="page-actions">
+            @if (!string.IsNullOrEmpty(Model.SecondaryUrl))
+            {
+                <a href="@Model.SecondaryUrl" class="btn btn-outline-secondary">@Model.SecondaryText</a>
+            }
+            @if (!string.IsNullOrEmpty(Model.ActionUrl))
+            {
+                <a href="@Model.ActionUrl" class="btn btn-primary">@Model.ActionText</a>
+            }
+        </div>
+    }
+</div>

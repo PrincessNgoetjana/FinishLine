@@ -1,0 +1,62 @@
+@model OrganiserDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var next = Model.NextEvent;
+}
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("Organiser dashboard", $"Welcome back, {Context.Session.GetUserName()}. Here is how your events are doing.") { ActionText = "Create event", ActionUrl = Url.Action("CreateEvent"), SecondaryText = "My events", SecondaryUrl = Url.Action("Events") }' />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <p class="stat-label">Total events</p>
+                <p class="stat-value">@Model.TotalEvents</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-card-navy h-100">
+            <div class="card-body">
+                <p class="stat-label">Total enrolments</p>
+                <p class="stat-value">@Model.TotalEnrolments</p>
+                <p class="stat-note">active (Registered)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-card-accent h-100">
+            <div class="card-body">
+                <p class="stat-label">Upcoming events</p>
+                <p class="stat-value">@Model.UpcomingCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <p class="stat-label">Next event</p>
+                @if (next != null)
+                {
+                    <p class="stat-value stat-value-sm">@DisplayFormat.Date(next.EventDate)</p>
+                    <p class="stat-note"><a asp-controller="Events" asp-action="Details" asp-route-id="@next.EventId">@next.Name</a></p>
+                }
+                else
+                {
+                    <p class="stat-value">-</p>
+                    <p class="stat-note">No upcoming events</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">Your events <span class="badge section-count">@Model.TotalEvents</span></h2>
+@if (Model.TotalEvents == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No events yet", "Create your first event, add its categories and participants can start enrolling.") { ActionText = "Create event", ActionUrl = Url.Action("CreateEvent") }' />
+}
+else
+{
+    <partial name="_OrganiserEventsTable" model="Model.OrderedEvents" />
+}

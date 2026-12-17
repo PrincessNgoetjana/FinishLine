@@ -1,0 +1,16 @@
+@model StatusLegendKind
+@* Explains the status colours. Uses the same badge partials as the tables, so the colours always match. *@
+<div class="status-legend" aria-label="Status colours">
+    <span class="status-legend-title">Status key</span>
+    @if (Model == StatusLegendKind.Enrolment)
+    {
+        <span><partial name="_EnrolmentStatusBadge" model="EnrolmentStatus.Registered" /> enrolled and taking part</span>
+        <span><partial name="_EnrolmentStatusBadge" model="EnrolmentStatus.Cancelled" /> enrolment cancelled</span>
+    }
+    else
+    {
+        <span><partial name="_ResultStatusBadge" model="ResultStatus.Finished" /> crossed the finish line</span>
+        <span><partial name="_ResultStatusBadge" model="ResultStatus.DNF" /> did not finish</span>
+        <span><partial name="_ResultStatusBadge" model="ResultStatus.DSQ" /> disqualified</span>
+    }
+</div>

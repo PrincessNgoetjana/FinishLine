@@ -1,0 +1,97 @@
+@model EventListViewModel
+@{
+    ViewData["Title"] = "Upcoming events";
+    var role = Context.Session.GetRole();
+    var filter = Model.Filter;
+    var today = DisplayFormat.Today.ToString("yyyy-MM-dd");
+}
+
+<section class="hero p-4 p-md-5 mb-4">
+    <h1 class="display-4 mb-3">Find your next <span class="hero-highlight">race</span></h1>
+    <p class="lead mb-4">Runs, walks and cycle races near you. Enrol in seconds and track your results.</p>
+    @if (role == null)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-accent btn-lg">Create an account</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Log in</a>
+        </div>
+    }
+    else if (role == UserRole.Participant)
+    {
+        <a asp-controller="Participant" asp-action="Enrolments" class="btn btn-accent btn-lg">My enrolments</a>
+    }
+    else
+    {
+        <a asp-controller="Organiser" asp-action="Dashboard" class="btn btn-accent btn-lg">Go to my dashboard</a>
+    }
+</section>
+
+@* Filters go to the API as query parameters (location, eventType, fromDate, toDate) *@
+<form method="get" asp-action="Index" class="card filter-card mb-4" role="search" aria-label="Filter events">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="location" class="form-label">Location</label>
+                <input id="location" name="location" value="@filter.Location" class="form-control" placeholder="e.g. Soweto" maxlength="200" />
+            </div>
+            <div class="col-md-2">
+                <label for="eventType" class="form-label">Type</label>
+                <select id="eventType" name="eventType" class="form-select">
+                    <option value="">Any</option>
+                    @foreach (var type in Enum.GetValues<EventType>())
+                    {
+                        <option value="@type" selected="@(filter.EventType == type)">@type</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="fromDate" class="form-label">From</label>
+                <input id="fromDate" name="fromDate" type="date" value="@filter.FromDate?.ToString("yyyy-MM-dd")" min="@today" class="form-control" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="toDate" class="form-label">To</label>
+                <input id="toDate" name="toDate" type="date" value="@filter.ToDate?.ToString("yyyy-MM-dd")" min="@today" class="form-control" />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Search</button>
+                <a asp-action="Index" class="btn btn-outline-secondary flex-fill">Clear</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (ViewData["FilterError"] is string filterError)
+{
+    <div class="alert alert-warning" role="alert">@filterError</div>
+}
+
+@if (ViewData["LoadError"] is string loadError)
+{
+    <div class="alert alert-danger" role="alert">@loadError</div>
+}
+else if (Model.Events.Count == 0)
+{
+    if (filter.IsActive)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No races found", "No upcoming events match your filters. Try a different location, type or date range.") { ActionText = "Clear filters", ActionUrl = Url.Action("Index") }' />
+    }
+    else
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No upcoming races yet", "New events are added all the time. Check back soon!")' />
+    }
+}
+else
+{
+    <h2 class="section-title">
+        Upcoming events
+        <span class="badge section-count">@Model.Events.Count</span>
+    </h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @foreach (var ev in Model.Events)
+        {
+            <div class="col">
+                <partial name="_EventCard" model="ev" />
+            </div>
+        }
+    </div>
+}

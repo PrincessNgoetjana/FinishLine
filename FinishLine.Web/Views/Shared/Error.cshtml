@@ -1,0 +1,7 @@
+@model ErrorViewModel
+@{
+    var vm = Model ?? new ErrorViewModel();
+    ViewData["Title"] = vm.Title;
+}
+
+<partial name="_ErrorPage" model="vm" />

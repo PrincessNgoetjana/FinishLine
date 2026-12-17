@@ -1,0 +1,26 @@
+@model ErrorViewModel
+@* Shared layout for the 404, 403 and error pages: big status number, friendly message and a way back.
+   Never shows exception details or stack traces. *@
+@{
+    var role = Context.Session.GetRole();
+}
+<section class="error-page" aria-labelledby="error-title">
+    <p class="error-code" aria-hidden="true">@Model.StatusCode</p>
+    <h1 id="error-title" class="page-title error-title">@Model.Title</h1>
+    <p class="lead text-muted mb-4">@Model.Message</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        @if (role == UserRole.Organiser)
+        {
+            <a asp-controller="Organiser" asp-action="Dashboard" class="btn btn-primary">Go to my dashboard</a>
+        }
+        else
+        {
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to events</a>
+        }
+        <button type="button" class="btn btn-outline-secondary" data-history-back>Go back</button>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="small text-muted mt-4 mb-0">If this keeps happening, quote this reference: <code>@Model.RequestId</code></p>
+    }
+</section>

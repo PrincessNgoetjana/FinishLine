@@ -1,0 +1,87 @@
+@model EventEnrolmentsViewModel
+@{
+    ViewData["Title"] = $"Enrolments - {Model.Event.Name}";
+    ViewData["EventTab"] = "Enrolments";
+    var rows = Model.Filtered;
+}
+
+<partial name="_OrganiserEventNav" model="Model.Event" />
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("Enrolments", $"{Model.RegisteredCount} registered, {Model.CancelledCount} cancelled. {DisplayFormat.Date(Model.Event.EventDate)} - {Model.Event.Location}.")' />
+
+@if (Model.Enrolments.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No enrolments yet", "Participants who enrol in this event will appear here.") { ActionText = "Manage categories", ActionUrl = Url.Action("Index", "OrganiserCategories", new { eventId = Model.Event.EventId }) }' />
+}
+else
+{
+    @* Filters stay in the query string, e.g. ?categoryId=3&status=Registered *@
+    <form method="get" asp-action="Index" asp-route-eventId="@Model.Event.EventId" class="card filter-card mb-3" role="search" aria-label="Filter enrolments">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-5">
+                    <label for="categoryId" class="form-label">Category</label>
+                    <select id="categoryId" name="categoryId" class="form-select">
+                        <option value="">All categories</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.CategoryId" selected="@(Model.CategoryId == category.CategoryId)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <label for="status" class="form-label">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Any status</option>
+                        @foreach (var status in Enum.GetValues<EnrolmentStatus>())
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@status</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                    <a asp-action="Index" asp-route-eventId="@Model.Event.EventId" class="btn btn-outline-secondary flex-fill">Clear</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <partial name="_StatusLegend" model="StatusLegendKind.Enrolment" />
+
+    @if (rows.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No matching enrolments", "No enrolments match these filters.") { ActionText = "Clear filters", ActionUrl = Url.Action("Index", new { eventId = Model.Event.EventId }) }' />
+    }
+    else
+    {
+        <p class="small text-muted">Showing @rows.Count of @Model.Enrolments.Count enrolments.</p>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Participant</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Enrolled on</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrolment in rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@enrolment.ParticipantName</td>
+                                <td><a href="mailto:@enrolment.ParticipantEmail">@enrolment.ParticipantEmail</a></td>
+                                <td>@enrolment.CategoryName</td>
+                                <td class="text-nowrap small text-muted">@DisplayFormat.LocalDateTime(enrolment.EnrolmentDate)</td>
+                                <td><partial name="_EnrolmentStatusBadge" model="enrolment.Status" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

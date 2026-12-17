@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FinishLine.API.Tests/FinishLine.API.Tests.csproj" />
+  <Project Path="FinishLine.API/FinishLine.API.csproj" />
+  <Project Path="FinishLine.Web/FinishLine.Web.csproj" />
+</Solution>

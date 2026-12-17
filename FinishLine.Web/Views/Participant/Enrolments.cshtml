@@ -1,0 +1,38 @@
+@model MyEnrolmentsViewModel
+@{
+    ViewData["Title"] = "My enrolments";
+    var upcoming = Model.Upcoming.ToList();
+    var past = Model.Past.ToList();
+}
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("My enrolments", "The events you have signed up for.") { ActionText = "Find more events", ActionUrl = Url.Action("Index", "Home") }' />
+
+@if (Model.Enrolments.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No enrolments yet", "Browse the upcoming races and pick a category to get started.") { ActionText = "Browse events", ActionUrl = Url.Action("Index", "Home") }' />
+}
+else
+{
+    <partial name="_StatusLegend" model="StatusLegendKind.Enrolment" />
+
+    <h2 class="section-title">Upcoming <span class="badge section-count">@upcoming.Count</span></h2>
+    @if (upcoming.Count == 0)
+    {
+        <p class="text-muted">No upcoming events. <a asp-controller="Home" asp-action="Index">Find your next race</a>.</p>
+    }
+    else
+    {
+        <partial name="_EnrolmentsTable" model="upcoming" view-data='new ViewDataDictionary(ViewData) { ["AllowCancel"] = true }' />
+    }
+
+    <h2 class="section-title">Past <span class="badge section-count">@past.Count</span></h2>
+    @if (past.Count == 0)
+    {
+        <p class="text-muted">No past events yet.</p>
+    }
+    else
+    {
+        <partial name="_EnrolmentsTable" model="past" />
+        <p class="small text-muted mt-2">See how you did on the <a asp-action="Results">My Results</a> page.</p>
+    }
+}

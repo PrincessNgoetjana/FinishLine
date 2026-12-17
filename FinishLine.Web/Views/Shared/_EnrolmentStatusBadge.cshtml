@@ -1,0 +1,6 @@
+@model EnrolmentStatus
+@* Colour-coded enrolment status (colours in site.css): Registered = green, Cancelled = red *@
+@{
+    var icon = Model == EnrolmentStatus.Registered ? "✓" : "✕";
+}
+<span class="badge badge-status badge-status-@Model.ToString().ToLowerInvariant()"><span aria-hidden="true">@icon</span> @Model</span>

@@ -1,0 +1,59 @@
+@model IReadOnlyList<EventResponse>
+@* The organiser's events: upcoming first (soonest first), then past. Used on the dashboard and My Events. *@
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col"><span class="visually-hidden">Banner</span></th>
+                    <th scope="col">Event</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-end">Distance</th>
+                    <th scope="col" class="text-end">Categories</th>
+                    <th scope="col" class="text-end">Enrolled</th>
+                    <th scope="col">When</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ev in Model)
+                {
+                    var upcoming = OrganiserDashboardViewModel.IsUpcoming(ev);
+                    <tr>
+                        <td class="event-thumb-cell">
+                            <partial name="_EventBanner" model="ev" view-data='new ViewDataDictionary(ViewData) { ["BannerCss"] = "event-thumb" }' />
+                        </td>
+                        <td>
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId" class="fw-semibold">@ev.Name</a>
+                            <div class="small text-muted">@ev.Location</div>
+                        </td>
+                        <td class="text-nowrap">@DisplayFormat.Date(ev.EventDate)</td>
+                        <td><partial name="_EventTypeBadge" model="ev.EventType" /></td>
+                        <td class="text-end text-nowrap">@DisplayFormat.Distance(ev.DistanceKm)</td>
+                        <td class="text-end">@ev.CategoryCount</td>
+                        <td class="text-end">@ev.EnrolmentCount</td>
+                        <td>
+                            @if (upcoming)
+                            {
+                                <span class="badge badge-when-upcoming">Upcoming</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-when-past">Past</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Manage @ev.Name">
+                                <a asp-controller="Organiser" asp-action="EditEvent" asp-route-id="@ev.EventId" class="btn btn-outline-secondary">Edit</a>
+                                <a asp-controller="OrganiserCategories" asp-action="Index" asp-route-eventId="@ev.EventId" class="btn btn-outline-secondary">Categories</a>
+                                <a asp-controller="OrganiserEnrolments" asp-action="Index" asp-route-eventId="@ev.EventId" class="btn btn-outline-secondary">Enrolments</a>
+                                <a asp-controller="OrganiserResults" asp-action="Index" asp-route-eventId="@ev.EventId" class="btn btn-outline-secondary">Results</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

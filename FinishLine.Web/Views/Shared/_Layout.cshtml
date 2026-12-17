@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+@{
+    var role = Context.Session.GetRole();
+    var userName = Context.Session.GetUserName();
+    var avatar = Images.Resolve(Context.Session.GetAvatar());
+    var currentPath = Context.Request.Path.Value ?? "/";
+    var title = ViewData["Title"] as string;
+
+    // Marks the navbar link for the page being viewed (styled with a yellow bar in site.css)
+    string Active(string path) =>
+        currentPath.StartsWith(path, StringComparison.OrdinalIgnoreCase) ? " active" : "";
+    string Current(string path) =>
+        currentPath.StartsWith(path, StringComparison.OrdinalIgnoreCase) ? "page" : "false";
+
+    // "Events" is the home page list and the event details pages
+    var eventsActive = currentPath == "/" || currentPath.StartsWith("/Home", StringComparison.OrdinalIgnoreCase)
+                       || currentPath.StartsWith("/Events", StringComparison.OrdinalIgnoreCase);
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1f4d" />
+    <title>@(string.IsNullOrEmpty(title) ? "FinishLine" : $"{title} | FinishLine")</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+
+    @* Brand fonts. font-display=swap shows the fallback font until they load. *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" />
+
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-md navbar-dark rd-navbar mb-4" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand rd-brand" asp-controller="Home" asp-action="Index">
+                    <partial name="_Logo" />
+                    <span>Race<span class="rd-brand-accent">Day</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    @* Links depend on the role in the MVC session. Pages also check the role themselves ([RequireRole]). *@
+                    <ul class="navbar-nav me-auto ms-md-3">
+                        @if (role == UserRole.Organiser)
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("/Organiser/Dashboard"))" aria-current="@Current("/Organiser/Dashboard")" asp-controller="Organiser" asp-action="Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("/Organiser/Events"))" aria-current="@Current("/Organiser/Events")" asp-controller="Organiser" asp-action="Events">My Events</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("/Profile"))" aria-current="@Current("/Profile")" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                        }
+                        else if (role == UserRole.Participant)
+                        {
+                            <li class="nav-item"><a class="nav-link@(eventsActive ? " active" : "")" aria-current="@(eventsActive ? "page" : "false")" asp-controller="Home" asp-action="Index">Events</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("/Participant/Enrolments"))" aria-current="@Current("/Participant/Enrolments")" asp-controller="Participant" asp-action="Enrolments">My Enrolments</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("/Participant/Results"))" aria-current="@Current("/Participant/Results")" asp-controller="Participant" asp-action="Results">My Results</a></li>
+                            <li class="nav-item"><a class="nav-link@(Active("/Profile"))" aria-current="@Current("/Profile")" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link@(eventsActive ? " active" : "")" aria-current="@(eventsActive ? "page" : "false")" asp-controller="Home" asp-action="Index">Events</a></li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-md-center gap-2">
+                        @if (role != null)
+                        {
+                            <li class="nav-item d-flex align-items-center rd-user me-md-2 py-2 py-md-0">
+                                @if (!string.IsNullOrEmpty(avatar))
+                                {
+                                    <img src="@avatar" alt="" class="rounded-circle border border-2 border-light me-2 avatar-sm" />
+                                }
+                                else
+                                {
+                                    <span class="avatar-sm avatar-initial rounded-circle fw-bold me-2" aria-hidden="true">@(DisplayFormat.Initials(userName)[..1])</span>
+                                }
+                                <span>
+                                    @userName
+                                    <span class="badge rd-role-badge ms-1">@role</span>
+                                </span>
+                            </li>
+                            <li class="nav-item pb-2 pb-md-0">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link@(Active("/Account/Login"))" aria-current="@Current("/Account/Login")" asp-controller="Account" asp-action="Login">Login</a></li>
+                            <li class="nav-item pb-2 pb-md-0">
+                                <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container pb-3">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="rd-footer">
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <a class="rd-brand" asp-controller="Home" asp-action="Index">
+                <partial name="_Logo" />
+                <span>Race<span class="rd-brand-accent">Day</span></span>
+            </a>
+            <span>&copy; 2026 FinishLine</span>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

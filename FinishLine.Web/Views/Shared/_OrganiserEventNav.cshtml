@@ -1,0 +1,20 @@
+@model EventResponse
+@* Breadcrumb and tabs at the top of every page for one event. Set ViewData["EventTab"] to the current tab. *@
+@{
+    var current = ViewData["EventTab"] as string;
+    string Tab(string name) => name == current ? " active" : "";
+    string Current(string name) => name == current ? "page" : "false";
+}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Organiser" asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Organiser" asp-action="Events">My Events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+<ul class="nav nav-tabs event-tabs mb-4">
+    <li class="nav-item"><a class="nav-link@(Tab("Edit"))" aria-current="@Current("Edit")" asp-controller="Organiser" asp-action="EditEvent" asp-route-id="@Model.EventId">Event details</a></li>
+    <li class="nav-item"><a class="nav-link@(Tab("Categories"))" aria-current="@Current("Categories")" asp-controller="OrganiserCategories" asp-action="Index" asp-route-eventId="@Model.EventId">Categories</a></li>
+    <li class="nav-item"><a class="nav-link@(Tab("Enrolments"))" aria-current="@Current("Enrolments")" asp-controller="OrganiserEnrolments" asp-action="Index" asp-route-eventId="@Model.EventId">Enrolments</a></li>
+    <li class="nav-item"><a class="nav-link@(Tab("Results"))" aria-current="@Current("Results")" asp-controller="OrganiserResults" asp-action="Index" asp-route-eventId="@Model.EventId">Results</a></li>
+</ul>

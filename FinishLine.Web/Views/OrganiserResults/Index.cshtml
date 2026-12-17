@@ -1,0 +1,131 @@
+@model ResultsEntryViewModel
+@{
+    ViewData["Title"] = $"Results - {Model.Event.Name}";
+    ViewData["EventTab"] = "Results";
+    var canCapture = Model.EventHasHappened;
+}
+
+<partial name="_OrganiserEventNav" model="Model.Event" />
+
+<partial name="_PageHeader" model='new PageHeaderViewModel("Results", $"{DisplayFormat.Date(Model.Event.EventDate)} - {Model.Event.Location}. Capture finish times and positions per category.")' />
+
+@if (Model.Categories.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No categories yet", "Results are captured per category. Add a category first.") { ActionText = "Manage categories", ActionUrl = Url.Action("Index", "OrganiserCategories", new { eventId = Model.Event.EventId }) }' />
+}
+else
+{
+    @* One tab per category *@
+    <ul class="nav nav-pills category-pills mb-3" aria-label="Categories">
+        @foreach (var category in Model.Categories)
+        {
+            var active = category.CategoryId == Model.Category.CategoryId;
+            <li class="nav-item">
+                <a class="nav-link@(active ? " active" : "")" aria-current="@(active ? "page" : "false")"
+                   asp-action="Index" asp-route-eventId="@Model.Event.EventId" asp-route-categoryId="@category.CategoryId">
+                    @category.Name <span class="small opacity-75">(@category.EnrolledCount)</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (!canCapture)
+    {
+        <div class="alert alert-info" role="status">
+            This event takes place on <strong>@DisplayFormat.Date(Model.Event.EventDate)</strong>. Results can be captured from that day onwards.
+        </div>
+    }
+
+    <h2 class="section-title">@Model.Category.Name <span class="badge section-count">@Model.Rows.Count</span></h2>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("Nobody to capture yet", "Participants with a Registered enrolment in this category appear here.") { ActionText = "View enrolments", ActionUrl = Url.Action("Index", "OrganiserEnrolments", new { eventId = Model.Event.EventId, categoryId = Model.Category.CategoryId }) }' />
+    }
+    else
+    {
+        <form asp-action="Index" asp-route-eventId="@Model.Event.EventId" asp-route-categoryId="@Model.Category.CategoryId" method="post" novalidate class="results-entry">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <p class="small text-muted">
+                Finished needs a time (hh:mm:ss) and a position. DNF (did not finish) and DSQ (disqualified) need neither.
+                Leave the status empty to skip a participant.
+            </p>
+
+            <fieldset disabled="@(!canCapture)">
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Participant</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Finish time</th>
+                                    <th scope="col">Position</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Rows.Count; i++)
+                                {
+                                    var row = Model.Rows[i];
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold">@row.ParticipantName</span>
+                                            @if (row.ResultId.HasValue)
+                                            {
+                                                <span class="badge text-bg-light border ms-1">Saved</span>
+                                            }
+                                            <input type="hidden" asp-for="Rows[i].EnrolmentId" />
+                                            <input type="hidden" asp-for="Rows[i].ParticipantName" />
+                                            <input type="hidden" asp-for="Rows[i].ResultId" />
+                                            <input type="hidden" asp-for="Rows[i].OriginalFinishTime" />
+                                            <input type="hidden" asp-for="Rows[i].OriginalPosition" />
+                                            <input type="hidden" asp-for="Rows[i].OriginalStatus" />
+                                        </td>
+                                        <td>
+                                            <select asp-for="Rows[i].Status" class="form-select" aria-label="Status for @row.ParticipantName">
+                                                @* A saved result can be changed but not removed, so it has no empty option *@
+                                                @if (!row.ResultId.HasValue)
+                                                {
+                                                    <option value="">No result yet</option>
+                                                }
+                                                @foreach (var status in Enum.GetValues<ResultStatus>())
+                                                {
+                                                    <option value="@status">@status</option>
+                                                }
+                                            </select>
+                                            <span asp-validation-for="Rows[i].Status" class="text-danger small"></span>
+                                        </td>
+                                        <td>
+                                            <input asp-for="Rows[i].FinishTime" class="form-control font-monospace" placeholder="00:45:30"
+                                                   inputmode="numeric" aria-label="Finish time for @row.ParticipantName" />
+                                            <span asp-validation-for="Rows[i].FinishTime" class="text-danger small"></span>
+                                        </td>
+                                        <td>
+                                            <input asp-for="Rows[i].Position" type="number" min="1" step="1" class="form-control"
+                                                   aria-label="Position for @row.ParticipantName" />
+                                            <span asp-validation-for="Rows[i].Position" class="text-danger small"></span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">Save results</button>
+                    <a asp-action="Index" asp-route-eventId="@Model.Event.EventId" asp-route-categoryId="@Model.Category.CategoryId" class="btn btn-outline-secondary">Undo changes</a>
+                </div>
+            </fieldset>
+        </form>
+    }
+
+    @* ---------- Leaderboard ---------- *@
+    <h2 class="section-title">Leaderboard</h2>
+    <partial name="_StatusLegend" model="StatusLegendKind.Result" />
+    <partial name="_Leaderboard" model="Model.Leaderboard" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

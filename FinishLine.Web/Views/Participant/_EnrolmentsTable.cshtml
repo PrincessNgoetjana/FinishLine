@@ -1,0 +1,48 @@
+@model IReadOnlyList<EnrolmentResponse>
+@* Enrolments table. ViewData["AllowCancel"] = true adds a Cancel button for Registered enrolments. *@
+@{
+    var allowCancel = ViewData["AllowCancel"] is true;
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Event</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Enrolled on</th>
+                    <th scope="col">Status</th>
+                    @if (allowCancel)
+                    {
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enrolment in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Events" asp-action="Details" asp-route-id="@enrolment.EventId">@enrolment.EventName</a></td>
+                        <td class="text-nowrap">@DisplayFormat.Date(enrolment.EventDate)</td>
+                        <td>@enrolment.CategoryName</td>
+                        <td class="text-nowrap small text-muted">@DisplayFormat.LocalDateTime(enrolment.EnrolmentDate)</td>
+                        <td><partial name="_EnrolmentStatusBadge" model="enrolment.Status" /></td>
+                        @if (allowCancel)
+                        {
+                            <td class="text-end">
+                                @if (enrolment.Status == EnrolmentStatus.Registered)
+                                {
+                                    <form asp-controller="Participant" asp-action="CancelEnrolment" asp-route-id="@enrolment.EnrolmentId" method="post" class="d-inline"
+                                          data-confirm="Cancel your enrolment in @enrolment.EventName (@enrolment.CategoryName)?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

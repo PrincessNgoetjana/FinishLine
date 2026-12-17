@@ -1,0 +1,3 @@
+@model EventType
+@* Colour-coded event type (colours in site.css): Run (blue), Walk (teal), Cycle (yellow) *@
+<span class="badge badge-type-@Model.ToString().ToLowerInvariant()">@Model</span>

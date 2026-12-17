@@ -1,0 +1,44 @@
+@model IReadOnlyList<ResultResponse>
+@* A category's leaderboard as returned by the API: finishers by position, then DNF and DSQ *@
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateViewModel("No results yet", "Results appear here once they have been captured.")' />
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 leaderboard">
+                <thead>
+                    <tr>
+                        <th scope="col">Position</th>
+                        <th scope="col">Participant</th>
+                        <th scope="col">Finish time</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var result in Model)
+                    {
+                        <tr class="@(result.Position is >= 1 and <= 3 ? $"podium podium-{result.Position}" : "")">
+                            <td class="fw-bold tabular-nums">
+                                @if (result.Status == ResultStatus.Finished && result.Position is int position)
+                                {
+                                    @DisplayFormat.Ordinal(position)
+                                    <span class="text-muted fw-normal small">of @result.TotalFinishers</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@result.ParticipantName</td>
+                            <td class="font-monospace tabular-nums">@DisplayFormat.RaceTime(result.FinishTime)</td>
+                            <td><partial name="_ResultStatusBadge" model="result.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

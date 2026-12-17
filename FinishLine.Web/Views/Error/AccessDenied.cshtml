@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access denied";
+    var role = Context.Session.GetRole();
+    var model = new ErrorViewModel
+    {
+        StatusCode = 403,
+        Title = "Access denied",
+        Message = role != null
+            ? $"You don't have permission to view that page with a {role} account."
+            : "You don't have permission to view that page."
+    };
+}
+
+<partial name="_ErrorPage" model="model" />

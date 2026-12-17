@@ -1,0 +1,12 @@
+@model ResultStatus
+@* Colour-coded result status (colours in site.css): Finished = green, DNF (did not finish) = amber, DSQ (disqualified) = red *@
+@{
+    var title = Model switch
+    {
+        ResultStatus.Finished => "Finished",
+        ResultStatus.DNF => "Did not finish",
+        ResultStatus.DSQ => "Disqualified",
+        _ => Model.ToString()
+    };
+}
+<span class="badge badge-status badge-status-@Model.ToString().ToLowerInvariant()" title="@title">@Model</span>
